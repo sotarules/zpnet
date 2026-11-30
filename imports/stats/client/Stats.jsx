@@ -10,6 +10,8 @@ const facts = [
     ["BME PD", "bme_pd", "°C"],
     ["BME OUT", "bme_out", "°C"]
 ]
+const lanes = ["ocxo1", "ocxo2"]
+const periods = [["60_sec", "60-SEC"], ["10_min", "10-MIN"], ["60_min", "1-HOUR"]]
 
 function campaignTitle(label, campaign) {
     if (!campaign) return label
@@ -46,7 +48,9 @@ export default function Stats({status = "connecting", snapshot}) {
                 <section aria-labelledby="stats-lantern">
                     <h2 id="stats-lantern">{campaignTitle("LANTERN", lantern)}</h2>
                     <dl className="stats-lap">
-                        <div><dt>PHOTON LAP · 10-MIN</dt><dd>{stats.lap ?? "---"}</dd></div>
+                        <div><dt>PHOTON LAP · 1-SEC RAW</dt><dd>{stats.lap_raw_1s ?? "---"}</dd></div>
+                        <div className="stats-mean"><dt>60-SEC</dt><dd>{stats.lap_60s ?? "---"}</dd></div>
+                        <div className="stats-mean"><dt>10-MIN</dt><dd>{stats.lap ?? "---"}</dd></div>
                         <div><dt>{lapDelta}{lantern?.lap_window === "60-SEC" && " · 60-SEC"}</dt>
                             <dd>{lantern?.delta ?? "---"}</dd>
                         </div>
@@ -55,15 +59,23 @@ export default function Stats({status = "connecting", snapshot}) {
                 </section>
                 <section aria-labelledby="stats-tempest">
                     <h2 id="stats-tempest">{campaignTitle("TEMPEST", tempest)}</h2>
+                    <dl className="stats-clock-ppb">
+                        {lanes.map(lane => (
+                            <React.Fragment key={lane}>
+                                <div><dt>{lane.toUpperCase()} PPB</dt>
+                                    <dd className="stats-masthead">{tempest?.[lane]?.ppb ?? "---"}</dd></div>
+                                <div><dt>Δ PPB</dt><dd>{tempest?.[lane]?.delta_ppb ?? "---"}</dd></div>
+                            </React.Fragment>
+                        ))}
+                    </dl>
                     <div className="stats-table">
-                        <table aria-labelledby="stats-tempest">
-                            <thead><tr><th scope="col">CLOCK</th><th scope="col">PPB</th>
-                                <th scope="col">N</th><th scope="col">Δ PPB</th></tr></thead>
-                            <tbody>{["ocxo1", "ocxo2"].map(lane => (
-                                <tr key={lane}><th scope="row">{lane.toUpperCase()}</th>
-                                    <td>{tempest?.[lane]?.ppb ?? "---"}</td>
-                                    <td>{tempest?.n ?? "---"}</td>
-                                    <td>{tempest?.[lane]?.delta_ppb ?? "---"}</td>
+                        <table aria-label="Live OCXO rolling PPB">
+                            <thead><tr><th scope="col">LIVE PPB</th>
+                                {lanes.map(lane => <th scope="col" key={lane}>{lane.toUpperCase()}</th>)}
+                            </tr></thead>
+                            <tbody>{periods.map(([period, label]) => (
+                                <tr key={period}><th scope="row">{label}</th>
+                                    {lanes.map(lane => <td key={lane}>{stats.ocxo_ppb?.[period]?.[lane] ?? "---"}</td>)}
                                 </tr>
                             ))}</tbody>
                         </table>
