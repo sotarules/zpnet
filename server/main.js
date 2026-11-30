@@ -70,6 +70,7 @@ import "/imports/app/server/service/service"
 
 import "/imports/vx/server/publications/publications"
 import "/imports/app/server/publications/publications"
+import "/imports/app/server/publications/stats"
 
 import "/imports/vx/server/daemon/mailman"
 import "/imports/vx/server/daemon/recordimporter"

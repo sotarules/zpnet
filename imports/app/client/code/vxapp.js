@@ -17,7 +17,7 @@ VXApp = _.extend(VXApp || {}, {
     },
 
     isAppAuthorizedRoute(meteorUserId) {
-        const userRoutes = ["readout", "dashboard", "zpnetevents"]
+        const userRoutes = ["readout", "stats", "dashboard", "zpnetevents"]
         if (Util.isRoutePath(userRoutes)) {
             return !!meteorUserId
         }

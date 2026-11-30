@@ -61,6 +61,10 @@ Meteor.i18nMessages.navbar = _.extend(Meteor.i18nMessages.navbar || {}, {
         en: "Dashboard Readout",
         rx: "$Dashboard Readout$"
     },
+    stats : {
+        en: "Stats",
+        rx: "$Stats$"
+    },
     power_status : {
         en: "Power Status",
         rx: "$Power Status$"

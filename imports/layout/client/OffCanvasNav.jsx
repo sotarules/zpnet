@@ -22,6 +22,9 @@ export default class OffCanvasNav extends Component {
                     <OffCanvasNavItem iconClass="fa-television"
                         text={Util.i18n("navbar.dashboard_readout")}
                         path="/readout"/>
+                    <OffCanvasNavItem iconClass="fa-line-chart"
+                        text={Util.i18n("navbar.stats")}
+                        path="/stats"/>
                     <OffCanvasNavItem iconClass="fa-battery"
                         text={Util.i18n("navbar.power_status")}
                         path="/dashboard"
