@@ -6,8 +6,7 @@
  * This is the SERVER machine's SYSTEM subsystem — the first and
  * primary subsystem registered on the Meteor server.
  *
- * Events and timebase data arrive via the REST API (/api/events,
- * /api/timebase) using a despooler/acknowledge model for durability.
+ * EVENTS mirrors events, campaign masters and always-on detail rows via REST.
  * The pubsub bus is used only for commands.
  *
  * Commands:
@@ -49,17 +48,17 @@ function cmdHealth() {
 
 function cmdDeleteCampaign(args) {
 
-    if (!args.campaign) {
+    if (typeof args?.campaign !== "string" || !args.campaign || typeof args.campaign_type !== "string" || !args.campaign_type) {
         return {
             success: false,
             message: "BAD",
-            payload: { "error": "missing campaign" }
+            payload: { "error": "campaign_type and campaign are required" }
         }
     }
 
-    const selector = { }
-    selector.campaign = args.campaign
+    const selector = { campaign_type: args.campaign_type, campaign: args.campaign }
     CampaignDetail.remove(selector)
+    CampaignMaster.remove(selector)
     return {
         success: true,
         message: "OK",
@@ -69,7 +68,8 @@ function cmdDeleteCampaign(args) {
 
 function cmdTruncate() {
 
-    CampaignDetail.rawCollection().drop()
+    CampaignDetail.remove({})
+    CampaignMaster.remove({})
     return {
         success: true,
         message: "OK",

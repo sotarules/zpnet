@@ -11,7 +11,7 @@ const facts = [
     ["BME OUT", "bme_out", "°C"]
 ]
 const lanes = ["ocxo1", "ocxo2"]
-const periods = [["60_sec", "60-SEC"], ["10_min", "10-MIN"], ["60_min", "1-HOUR"]]
+const periods = [["10_min", "10-MIN"], ["60_min", "1-HOUR"]]
 
 function campaignTitle(label, campaign) {
     if (!campaign) return label
@@ -35,6 +35,7 @@ export default function Stats({status = "connecting", snapshot}) {
     const stats = status === "live" ? snapshot : {}
     const {lantern, tempest} = stats
     const lapDelta = lantern?.active === false ? "LAST LAP DELTA" : "LAP DELTA"
+    const ppbDelta = tempest?.active === false ? "LAST Δ PPB" : "Δ PPB"
     return (
         <div className="stats-scroll">
             <main className="stats-screen" aria-label="ZPNet Stats">
@@ -51,7 +52,7 @@ export default function Stats({status = "connecting", snapshot}) {
                         <div><dt>PHOTON LAP · 1-SEC RAW</dt><dd>{stats.lap_raw_1s ?? "---"}</dd></div>
                         <div className="stats-mean"><dt>60-SEC</dt><dd>{stats.lap_60s ?? "---"}</dd></div>
                         <div className="stats-mean"><dt>10-MIN</dt><dd>{stats.lap ?? "---"}</dd></div>
-                        <div><dt>{lapDelta}{lantern?.lap_window === "60-SEC" && " · 60-SEC"}</dt>
+                        <div><dt>{lapDelta}{lantern?.lap_window && " · " + lantern.lap_window}</dt>
                             <dd>{lantern?.delta ?? "---"}</dd>
                         </div>
                     </dl>
@@ -59,27 +60,18 @@ export default function Stats({status = "connecting", snapshot}) {
                 </section>
                 <section aria-labelledby="stats-tempest">
                     <h2 id="stats-tempest">{campaignTitle("TEMPEST", tempest)}</h2>
-                    <dl className="stats-clock-ppb">
-                        {lanes.map(lane => (
-                            <React.Fragment key={lane}>
-                                <div><dt>{lane.toUpperCase()} PPB</dt>
-                                    <dd className="stats-masthead">{tempest?.[lane]?.ppb ?? "---"}</dd></div>
-                                <div><dt>Δ PPB</dt><dd>{tempest?.[lane]?.delta_ppb ?? "---"}</dd></div>
-                            </React.Fragment>
-                        ))}
-                    </dl>
-                    <div className="stats-table">
-                        <table aria-label="Live OCXO rolling PPB">
-                            <thead><tr><th scope="col">LIVE PPB</th>
-                                {lanes.map(lane => <th scope="col" key={lane}>{lane.toUpperCase()}</th>)}
-                            </tr></thead>
-                            <tbody>{periods.map(([period, label]) => (
-                                <tr key={period}><th scope="row">{label}</th>
-                                    {lanes.map(lane => <td key={lane}>{stats.ocxo_ppb?.[period]?.[lane] ?? "---"}</td>)}
-                                </tr>
-                            ))}</tbody>
-                        </table>
-                    </div>
+                    {lanes.map(lane => (
+                        <dl className="stats-clock-ppb" key={lane} aria-label={lane.toUpperCase() + " PPB"}>
+                            <div><dt>{lane.toUpperCase()} · 60-SEC PPB</dt>
+                                <dd className="stats-masthead">{stats.ocxo_ppb?.["60_sec"]?.[lane] ?? "---"}</dd></div>
+                            {periods.map(([period, label]) => (
+                                <div key={period}><dt>{label}</dt>
+                                    <dd>{stats.ocxo_ppb?.[period]?.[lane] ?? "---"}</dd></div>
+                            ))}
+                            <div><dt>{ppbDelta}{tempest?.ppb_window && " · " + tempest.ppb_window}</dt>
+                                <dd>{tempest?.[lane]?.bookend_delta_ppb ?? "---"}</dd></div>
+                        </dl>
+                    ))}
                     {altitudeDelta(tempest)}
                 </section>
                 <p role="status">{statusMessage(status, stats)}</p>

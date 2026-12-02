@@ -27,6 +27,7 @@
     "ladda": "^2.0.3",
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
+    "lossless-json": "4.3.4",
     "mailgun.js": "^8.2.2",
     "meteor-node-stubs": "^1.2.5",
     "mini-create-react-context": "^0.4.1",

@@ -1,5 +1,6 @@
 import { WebApp } from "meteor/webapp"
 import zlib from "zlib"
+import { mountDespool } from "./despool"
 
 /*
  * ============================================================
@@ -8,7 +9,8 @@ import zlib from "zlib"
  *  All ZPNet REST endpoints live under /api:
  *
  *    POST /api/events          — event stream ingestion
- *    POST /api/campaign_detail — timebase record ingestion (future)
+ *    POST /api/campaign_master — campaign records
+ *    POST /api/campaign_detail — always-on instrument observations
  *    POST /api/cmd             — command bridge (ZPNetProcess.sendCommand)
  *    GET  /api/test            — definitive health probe
  *    POST /api/upload_test     — network throughput (upload)
@@ -22,6 +24,13 @@ import zlib from "zlib"
  *
  * ============================================================
  */
+
+WebApp.connectHandlers.use(monitorAccess)
+
+// Read the original number tokens before the general API JSON parser runs.
+mountDespool("events", ZPNetEvents)
+mountDespool("campaign_master", CampaignMaster)
+mountDespool("campaign_detail", CampaignDetail)
 
 /*
  * ------------------------------------------------------------
@@ -110,7 +119,7 @@ function getClientIp(req) {
     )
 }
 
-WebApp.connectHandlers.use((req, res, next) => {
+function monitorAccess(req, res, next) {
     const ip = getClientIp(req)
 
     if (IP_WHITELIST.includes(ip)) {
@@ -124,35 +133,7 @@ WebApp.connectHandlers.use((req, res, next) => {
     }
 
     next()
-})
-
-/*
- * ------------------------------------------------------------
- *  /api/events — POST event stream ingestion
- * ------------------------------------------------------------
- */
-WebApp.connectHandlers.use("/api/events", Meteor.bindEnvironment((req, res) => {
-    if (req.method !== "POST") {
-        res.writeHead(405, { "Content-Type": "application/json", "Connection": "close" })
-        res.end(JSON.stringify({ error: "POST only" }))
-        return
-    }
-    VXApp.handleEvents(req, res)
-}))
-
-/*
- * ------------------------------------------------------------
- *  /api/campaign_detail — POST campaign_detail record ingestion (future)
- * ------------------------------------------------------------
- */
-WebApp.connectHandlers.use("/api/campaign_detail", Meteor.bindEnvironment((req, res) => {
-    if (req.method !== "POST") {
-        res.writeHead(405, { "Content-Type": "application/json", "Connection": "close" })
-        res.end(JSON.stringify({ error: "POST only" }))
-        return
-    }
-    VXApp.handleCampaignDetail(req, res)
-}))
+}
 
 /*
  * ------------------------------------------------------------
