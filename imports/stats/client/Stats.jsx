@@ -6,12 +6,12 @@ const facts = [
     ["SYSTEM TIME", "system_time", "UTC"],
     ["ALT", "altitude"],
     ["MAX31865", "max31865", "°C"],
-    ["DRV200", "drv200_v", "V"],
     ["BME PD", "bme_pd", "°C"],
     ["BME OUT", "bme_out", "°C"]
 ]
 const lanes = ["ocxo1", "ocxo2"]
-const periods = [["10_min", "10-MIN"], ["60_min", "1-HOUR"]]
+const periods = [["8_hour", "8-HOUR"], ["24_hour", "24-HOUR"]]
+const waveform = [["HIGH1", "high1_mv"], ["LOW1", "low1_mv"], ["DELTA", "delta_mv"]]
 
 function campaignTitle(label, campaign) {
     if (!campaign) return label
@@ -52,6 +52,15 @@ export default function Stats({status = "connecting", snapshot}) {
                         <div><dt>PHOTON LAP · 1-SEC RAW</dt><dd>{stats.lap_raw_1s ?? "---"}</dd></div>
                         <div className="stats-mean"><dt>60-SEC</dt><dd>{stats.lap_60s ?? "---"}</dd></div>
                         <div className="stats-mean"><dt>10-MIN</dt><dd>{stats.lap ?? "---"}</dd></div>
+                        <div className="stats-mean"><dt>DRV200</dt><dd>{stats.drv200_v ?? "---"} <small>V</small></dd></div>
+                    </dl>
+                    <dl className="stats-waveform" aria-label="One-second waveform in millivolts">
+                        {waveform.map(([label, field]) => (
+                            <div key={field}><dt>{label} <small>mV</small></dt><dd>{stats[field] ?? "---"}</dd></div>
+                        ))}
+                    </dl>
+                    <dl className="stats-lap">
+                        <div className="stats-mean"><dt>SD · 60-SEC</dt><dd>{stats.lap_sd_60s_ps ?? "---"} <small>PS</small></dd></div>
                         <div><dt>{lapDelta}{lantern?.lap_window && " · " + lantern.lap_window}</dt>
                             <dd>{lantern?.delta ?? "---"}</dd>
                         </div>
@@ -62,14 +71,14 @@ export default function Stats({status = "connecting", snapshot}) {
                     <h2 id="stats-tempest">{campaignTitle("TEMPEST", tempest)}</h2>
                     {lanes.map(lane => (
                         <dl className="stats-clock-ppb" key={lane} aria-label={lane.toUpperCase() + " PPB"}>
-                            <div><dt>{lane.toUpperCase()} · 60-SEC PPB</dt>
-                                <dd className="stats-masthead">{stats.ocxo_ppb?.["60_sec"]?.[lane] ?? "---"}</dd></div>
+                            <div><dt>{lane.toUpperCase()} · 1-HOUR PPB</dt>
+                                <dd className="stats-masthead">{stats.ocxo_ppb?.["60_min"]?.[lane] ?? "---"}</dd></div>
                             {periods.map(([period, label]) => (
                                 <div key={period}><dt>{label}</dt>
                                     <dd>{stats.ocxo_ppb?.[period]?.[lane] ?? "---"}</dd></div>
                             ))}
                             <div><dt>{ppbDelta}{tempest?.ppb_window && " · " + tempest.ppb_window}</dt>
-                                <dd>{tempest?.[lane]?.bookend_delta_ppb ?? "---"}</dd></div>
+                                <dd className="stats-masthead">{tempest?.[lane]?.bookend_delta_ppb ?? "---"}</dd></div>
                         </dl>
                     ))}
                     {altitudeDelta(tempest)}

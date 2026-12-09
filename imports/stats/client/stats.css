@@ -14,19 +14,20 @@
     background: #000;
 }
 .stats-screen {
-    --reading-size: clamp(16px, 5vw, 32px);
-    --label-size: clamp(15px, 4.4vw, 24px);
+    --reading-size: clamp(16px, min(5vw, 3dvh), 32px);
+    --label-size: clamp(15.2px, min(4.4vw, 2.4dvh), 24px);
+    --masthead-size: clamp(24px, min(8vw, 4.2dvh), 45.6px);
     max-width: 640px;
     margin: 0 auto;
-    padding: 14px 0;
+    padding: 8px 0;
     color: #00ff00;
-    font: var(--reading-size)/1.25 "ZPNet 3270", monospace;
+    font: var(--reading-size)/1.1 "ZPNet 3270", monospace;
 }
 .stats-screen dl, .stats-screen dt, .stats-screen dd, .stats-screen h2, .stats-screen p {
     margin: 0;
     font: inherit;
 }
-.stats-screen .stats-facts { display: grid; row-gap: 10px; }
+.stats-screen .stats-facts { display: grid; row-gap: 3.2px; }
 .stats-screen .stats-facts div, .stats-screen .stats-clock-ppb div, .stats-screen .stats-alt {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px;
 }
@@ -36,36 +37,48 @@
 .stats-screen small, .stats-screen .stats-lap dt, .stats-screen .stats-clock-ppb dt,
 .stats-screen .stats-alt span { font-size: var(--label-size); }
 .stats-screen dd, .stats-screen .stats-alt { white-space: nowrap; }
-.stats-screen section { margin-top: 16px; border-top: 1px solid #285428; padding-top: 12px; }
-.stats-screen h2 { margin-bottom: 8px; overflow-wrap: anywhere; }
-.stats-screen .stats-alt { justify-content: space-between; margin-top: 10px; }
+.stats-screen section { margin-top: 7.2px; border-top: 1px solid #285428; padding-top: 5.6px; }
+.stats-screen h2 { margin-bottom: 3.2px; overflow-wrap: anywhere; }
+.stats-screen .stats-alt { justify-content: space-between; margin-top: 3.2px; }
 .stats-screen .stats-lap div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.stats-screen .stats-lap div + div { margin-top: 9px; }
+.stats-screen .stats-lap div + div { margin-top: 2.4px; }
 .stats-screen .stats-lap dd, .stats-screen .stats-clock-ppb .stats-masthead {
-    text-align: right; font-size: clamp(24px, 8vw, 46px); line-height: 1.15;
+    text-align: right; font-size: var(--masthead-size); line-height: 1.05;
 }
-.stats-screen .stats-lap .stats-mean { display: flex; }
+.stats-screen .stats-lap dt, .stats-screen .stats-clock-ppb dt { min-width: 0; }
+.stats-screen .stats-lap dd, .stats-screen .stats-clock-ppb dd { flex-shrink: 0; }
 .stats-screen .stats-lap .stats-mean dd { font: inherit; }
+.stats-screen .stats-waveform {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 3.2px 0;
+}
+.stats-screen .stats-waveform dt { color: #85ff85; font-size: var(--label-size); }
 .stats-screen .stats-clock-ppb { line-height: 1.1; }
-.stats-screen .stats-clock-ppb + .stats-clock-ppb { margin-top: 8px; }
+.stats-screen .stats-clock-ppb + .stats-clock-ppb { margin-top: 4.8px; }
 .stats-screen [role=status] { margin-top: 8px; color: #ffdc67; }
 .stats-screen [role=status]:empty { display: none; }
 
-@media (max-width: 512px) {
-    .stats-screen .stats-lap div { display: block; }
-}
 @media (max-width: 512px) and (orientation: portrait) {
-    .stats-screen .stats-facts { row-gap: 6px; }
-    .stats-screen section { margin-top: 12px; padding-top: 8px; }
-    .stats-screen .stats-lap div + div, .stats-screen .stats-alt { margin-top: 6px; }
+    .stats-screen {
+        --reading-size: clamp(15.2px, 4.2vw, 22.4px);
+        --label-size: clamp(12.8px, 3.6vw, 17.6px);
+        --masthead-size: clamp(20px, 6.5vw, 32px);
+        line-height: 1.05;
+    }
+    .stats-screen .stats-facts { row-gap: 1.6px; }
+    .stats-screen section { margin-top: 5.6px; padding-top: 4px; }
+    .stats-screen .stats-lap div + div, .stats-screen .stats-alt { margin-top: 1.6px; }
 }
 @media (max-height: 416px) and (orientation: landscape) {
-    .stats-screen { --label-size: 16px; font-size: 16px; line-height: 1.15; }
+    .stats-screen {
+        --label-size: 16px;
+        --masthead-size: clamp(26.4px, 9.3dvh, 45.6px);
+        font-size: 16px;
+        line-height: 1.15;
+    }
     .stats-screen .stats-facts { row-gap: 0; }
     .stats-screen section { margin-top: 4px; padding-top: 4px; }
-    .stats-screen h2 { margin-bottom: 2px; }
+    .stats-screen h2 { margin-bottom: 2.4px; }
     .stats-screen .stats-alt, .stats-screen .stats-lap div + div { margin-top: 0; }
-    .stats-screen .stats-lap dd, .stats-screen .stats-clock-ppb .stats-masthead {
-        font-size: clamp(26px, 9.3vh, 46px);
-    }
 }
