@@ -49,7 +49,7 @@ export default function Stats({status = "connecting", snapshot}) {
                 <section aria-labelledby="stats-lantern">
                     <h2 id="stats-lantern">{campaignTitle("LANTERN", lantern)}</h2>
                     <dl className="stats-lap">
-                        <div><dt>PHOTON LAP · 1-SEC RAW</dt><dd>{stats.lap_raw_1s ?? "---"}</dd></div>
+                        <div><dt>PHOTON LAP · 1-SEC</dt><dd>{stats.lap_1s ?? "---"}</dd></div>
                         <div className="stats-mean"><dt>60-SEC</dt><dd>{stats.lap_60s ?? "---"}</dd></div>
                         <div className="stats-mean"><dt>10-MIN</dt><dd>{stats.lap ?? "---"}</dd></div>
                         <div className="stats-mean"><dt>DRV200</dt><dd>{stats.drv200_v ?? "---"} <small>V</small></dd></div>
