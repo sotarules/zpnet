@@ -28,47 +28,6 @@
     font: inherit;
 }
 .stats-screen .stats-facts { display: grid; row-gap: 3.2px; }
-.stats-screen .stats-optics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6.4px 16px;
-    margin-bottom: 5.6px;
-}
-.stats-screen .stats-optics dt {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    font-size: var(--label-size);
-    color: #85ff85;
-}
-.stats-screen .stats-optics dd {
-    font-size: var(--masthead-size);
-    line-height: 1.05;
-}
-.stats-screen .stats-optics .stats-actuator dd {
-    font-size: calc(1.15 * var(--reading-size));
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-.stats-screen .stats-photons-band {
-    border-bottom: 1px solid #285428;
-    padding-bottom: 4.8px;
-    margin-bottom: 2.4px;
-}
-.stats-screen .stats-thermal-band,
-.stats-screen .stats-thermal-detail { font-size: var(--label-size); }
-.stats-screen [data-status="LOW"], .stats-screen [data-status="HIGH"] { color: #ffdc67; }
-.stats-screen [data-status="NO_DATA"] { color: #bbb; }
-.stats-screen .stats-thermal-detail summary { cursor: pointer; color: #85ff85; }
-.stats-screen .stats-thermal-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(118.4px, 1fr));
-    gap: 4px 8px;
-    padding: 4px 0;
-}
-.stats-screen .stats-thermal-grid dt { color: #85ff85; }
-.stats-screen .stats-thermal-grid dd { font-size: var(--reading-size); }
 .stats-screen .stats-facts div, .stats-screen .stats-clock-ppb div, .stats-screen .stats-alt {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px;
 }
@@ -89,12 +48,11 @@
 .stats-screen .stats-lap dt, .stats-screen .stats-clock-ppb dt { min-width: 0; }
 .stats-screen .stats-lap dd, .stats-screen .stats-clock-ppb dd { flex-shrink: 0; }
 .stats-screen .stats-lap .stats-mean dd { font: inherit; }
-.stats-screen .stats-waveform {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 3.2px 0;
+.stats-screen .stats-lap .stats-scatter { flex-wrap: wrap; gap: 0 8px; }
+.stats-screen .stats-lap .stats-scatter dd {
+    margin-left: auto;
+    font-size: clamp(32px, min(10vw, 6dvh), 60px);
 }
-.stats-screen .stats-waveform dt { color: #85ff85; font-size: var(--label-size); }
 .stats-screen .stats-clock-ppb { line-height: 1.1; }
 .stats-screen .stats-clock-ppb + .stats-clock-ppb { margin-top: 4.8px; }
 .stats-screen [role=status] { margin-top: 8px; color: #ffdc67; }
