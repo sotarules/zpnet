@@ -34,6 +34,7 @@ function statusMessage(status, snapshot) {
 export default function Stats({status = "connecting", snapshot}) {
     const stats = status === "live" ? (snapshot ?? {}) : {}
     const {lantern, tempest} = stats
+    const lamp = {green: "#85ff85", amber: "#ffd35c", red: "#ff716d"}[stats.norm_tone] ?? "#ccc"
     const pi = stats.clocks_temperature?.current_c
     const lapDelta = lantern?.active === false ? "LAST LAP DELTA" : "LAP DELTA"
     const ppbDelta = tempest?.active === false ? "LAST Δ PPB" : "Δ PPB"
@@ -49,7 +50,13 @@ export default function Stats({status = "connecting", snapshot}) {
                     <Fact label="BME OUT" value={stats.bme_out} unit="°C"/>
                 </dl>
                 <section aria-labelledby="stats-lantern">
-                    <h2 id="stats-lantern">{campaignTitle("LANTERN", lantern)}</h2>
+                    <h2 id="stats-lantern">{campaignTitle("LANTERN", lantern)}{" "}
+                        <small>RECOVERABLE: {stats.photons_recoverable ?? "---"}{" "}
+                            <span style={{color: lamp, whiteSpace: "nowrap"}}>
+                                NORM: ● {stats.norm_advisory ?? "NO DATA"}
+                            </span>
+                        </small>
+                    </h2>
                     <dl className="stats-lap">
                         <div><dt>PHOTON LAP · 1-SEC</dt><dd>{stats.lap_1s ?? "---"}</dd></div>
                         <div className="stats-mean"><dt>RAW · 1-SEC</dt><dd>{stats.lap_raw_1s ?? "---"} <small>ns</small></dd></div>
