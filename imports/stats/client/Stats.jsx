@@ -35,7 +35,6 @@ export default function Stats({status = "connecting", snapshot}) {
     const stats = status === "live" ? (snapshot ?? {}) : {}
     const {lantern, tempest} = stats
     const lamp = {green: "#85ff85", amber: "#ffd35c", red: "#ff716d"}[stats.norm_tone] ?? "#ccc"
-    const pi = stats.clocks_temperature?.current_c
     const lapDelta = lantern?.active === false ? "LAST LAP DELTA" : "LAP DELTA"
     const ppbDelta = tempest?.active === false ? "LAST Δ PPB" : "Δ PPB"
     return (
@@ -44,28 +43,23 @@ export default function Stats({status = "connecting", snapshot}) {
                 <dl className="stats-facts">
                     <Fact label="SYSTEM TIME" value={stats.system_time} unit="UTC"/>
                     <Fact label="ALT" value={stats.altitude}/>
-                    <Fact label="BME PI" value={Number.isFinite(pi) ? pi.toFixed(3) : stats.bme_pi} unit="°C"/>
                     <Fact label="BME PD" value={stats.bme_pd} unit="°C"/>
                     <Fact label="MAX31865" value={stats.max31865} unit="°C"/>
                     <Fact label="BME OUT" value={stats.bme_out} unit="°C"/>
                 </dl>
                 <section aria-labelledby="stats-lantern">
-                    <h2 id="stats-lantern">{campaignTitle("LANTERN", lantern)}{" "}
-                        <small>RECOVERABLE: {stats.photons_recoverable ?? "---"}{" "}
-                            <span style={{color: lamp, whiteSpace: "nowrap"}}>
-                                NORM: ● {stats.norm_advisory ?? "NO DATA"}
-                            </span>
-                        </small>
+                    <h2 id="stats-lantern">
+                        <span>{campaignTitle("LANTERN", lantern)}</span>
+                        <span className="stats-norm" style={{color: lamp}}>
+                            NORM: ● {stats.norm_advisory ?? "NO DATA"}
+                        </span>
                     </h2>
                     <dl className="stats-lap">
                         <div><dt>PHOTON LAP · 1-SEC</dt><dd>{stats.lap_1s ?? "---"}</dd></div>
-                        <div className="stats-mean"><dt>RAW · 1-SEC</dt><dd>{stats.lap_raw_1s ?? "---"} <small>ns</small></dd></div>
-                        <div className="stats-mean"><dt>{stats.lap_model ?? "---"} ADJ</dt>
-                            <dd>{stats.lap_adj_1s ?? "---"} <small>ns</small></dd></div>
                         <div className="stats-mean"><dt>60-SEC</dt><dd>{stats.lap_60s ?? "---"}</dd></div>
                         <div className="stats-mean"><dt>10-MIN</dt><dd>{stats.lap ?? "---"}</dd></div>
-                        <div className="stats-mean"><dt>DRV200</dt><dd>{stats.drv200_v ?? "---"} <small>V</small></dd></div>
-                        <div className="stats-scatter"><dt>SD · 60-SEC</dt><dd>{stats.lap_sd_60s_ps ?? "---"} <small>ps</small></dd></div>
+                        <div><dt>1-HOUR</dt><dd>{stats.lap_1h ?? "---"}</dd></div>
+                        <div className="stats-mean"><dt>SD · 60-SEC</dt><dd>{stats.lap_sd_60s_ps ?? "---"} <small>ps</small></dd></div>
                         <div><dt>{lapDelta}{lantern?.lap_window && " · " + lantern.lap_window}</dt>
                             <dd>{lantern?.delta ?? "---"}</dd>
                         </div>
