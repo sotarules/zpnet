@@ -4,6 +4,7 @@ import "./stats.css"
 
 const lanes = ["ocxo1", "ocxo2"]
 const periods = [["8_hour", "8-HOUR"], ["24_hour", "24-HOUR"]]
+const lamps = {green: "#85ff85", amber: "#ffd35c", red: "#ff716d"}
 
 function Fact({label, value, unit}) {
     return <div><dt>{label}</dt><dd>{value ?? "---"}{unit && <small> {unit}</small>}</dd></div>
@@ -33,8 +34,8 @@ function statusMessage(status, snapshot) {
 
 export default function Stats({status = "connecting", snapshot}) {
     const stats = status === "live" ? (snapshot ?? {}) : {}
-    const {lantern, tempest} = stats
-    const lamp = {green: "#85ff85", amber: "#ffd35c", red: "#ff716d"}[stats.norm_tone] ?? "#ccc"
+    const {lantern, tempest, photons_panel: photons} = stats
+    const lamp = lamps[stats.norm_tone] ?? "#ccc"
     const lapDelta = lantern?.active === false ? "LAST LAP DELTA" : "LAP DELTA"
     const ppbDelta = tempest?.active === false ? "LAST Δ PPB" : "Δ PPB"
     return (
@@ -47,6 +48,19 @@ export default function Stats({status = "connecting", snapshot}) {
                     <Fact label="MAX31865" value={stats.max31865} unit="°C"/>
                     <Fact label="BME OUT" value={stats.bme_out} unit="°C"/>
                 </dl>
+                {photons && (
+                    <section aria-labelledby="stats-photons">
+                        <h2 id="stats-photons">
+                            <span>{photons.title}</span>
+                            <span className="stats-norm" style={{color: lamps[photons.tone] ?? "#ccc"}}>
+                                {photons.badge}
+                            </span>
+                        </h2>
+                        <dl className="stats-facts">
+                            {photons.rows.map(row => <Fact key={row.label} {...row}/>)}
+                        </dl>
+                    </section>
+                )}
                 <section aria-labelledby="stats-lantern">
                     <h2 id="stats-lantern">
                         <span>{campaignTitle("LANTERN", lantern)}</span>
